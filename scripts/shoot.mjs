@@ -101,11 +101,12 @@ try{
      const times=Array.from({length:25},(_,i)=>run(base+150+i*31))
      result[name]={times,medianMs:times.slice().sort((a,b)=>a-b)[12],meanMs:times.reduce((a,b)=>a+b)/times.length}
     }
-    measure('village','village',56500)
+    // Measured with the friends' and the tree's lanterns all in the air.
+    run(57000);measure('village','village',58000)
     result.villageState=__lantern.state()
-    __lantern.goScene('pier');run(60000);__lantern.stroke([[.50,.69],[.61,.58],[.73,.61],[.81,.49]])
-    run(62000);run(63500)
-    measure('pierFriends','pier',64300)
+    __lantern.goScene('pier');run(61000);__lantern.stroke([[.50,.69],[.61,.58],[.73,.61],[.81,.49]])
+    run(63000);run(64500)
+    measure('pierFriends','pier',67000)
     result.pierFriendsState=__lantern.state()
    }
    result.lakeAvgMs=(result.lake.medianMs+result.boat.medianMs)/2

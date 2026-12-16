@@ -885,7 +885,9 @@ function villageDance(dt){
 const pierJoy=new Float32Array(6).fill(-9)
 function pierSpots(){
  const X=W*.34
- return [[X+416,748,150,-1],[X-313,886,124,-1],[W-350,980,176,1],[W-96,996,256,1],[W-226,988,222,1],[X+452,984,94,1]]
+ // Hedgehog and tanuki sit on the flowery bank by the lantern post, the bear
+ // in the reeds of the right corner; both banks hold at every aspect ratio.
+ return [[X+416,748,150,-1],[X-313,886,124,-1],[X+522,980,176,1],[W-96,996,256,1],[X+646,988,222,1],[X+452,984,94,1]]
 }
 // Each visitor's own lantern floats just above its head, ready to go.
 function pierLamp(h){const [x,y,size,face]=pierSpots()[h];return [x+face*size*.12,y-size*1.02-14]}
