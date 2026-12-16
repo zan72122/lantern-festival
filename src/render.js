@@ -86,6 +86,12 @@ function atlas(){
   }else if(i===11||i===12){glow(0,0,125,i===11?'#ff892354':'#ff81ff50');glow(0,0,72,i===11?'#ffb341ac':'#9ccaffad');sparkle(0,0,78);oval(0,0,15,15,'#fffae1')}
   else if(i===13)glow(0,0,126,'#ffac4280')
   else if(i===20){begin(4,66,1.13);pet(false,true);end()}
+  else if(i===21){
+   // A soft beam joining two stars of a constellation; no random draws here.
+   rect(-128,-128,256,256,lin(0,-128,0,128,'#fff4dc00','#fff4dc30','#fffaf0ff','#fff4dc30','#fff4dc00'))
+   c.globalCompositeOperation='destination-in'
+   rect(-128,-128,256,256,lin(-128,0,128,0,'#00000000','#000000ff','#000000ff','#000000ff','#00000000'))
+  }
   else if(i===22)sparkle(0,0,79)
   else if(i===23)oval(0,0,116,21,lin(-116,0,116,0,'#10052500','#14092599','#140520c2','#13041e99','#10032200'))
   else if(i===24){begin(0,0,1.46);fawnHead();end()}

@@ -595,7 +595,8 @@ function makeVillage(){
   return {a,b,bulbs}
  })
  // Lanterns of the tree grow from the lower crown outwards.
- const spots=L.crown.slice().sort((p,q)=>(q.y-p.y)*.6-(abs(p.x-L.TX)-abs(q.x-L.TX))*.4)
+ const d=p=>Math.hypot(p.x-L.TX,(p.y-L.ground+430)*1.6)
+ const spots=L.crown.filter(p=>p.y>40).sort((p,q)=>d(p)-d(q))
  L.fruit=spots.slice(0,96).map((p,k)=>({...p,hue:k%8,a:rand()*tau}))
  return {env:environment(glass),back:skyMap(bg),glass:skyMap(glass),front:texture(fg),index:paintedCells(fg),h:shore,L}
 }
@@ -628,7 +629,7 @@ function arrive(h){
  H.wait=false;H.lit=true;H.at=t;H.joy=t
  friendMask|=1<<h;countFriends()
  jingle(FRIENDS[h].root)
- if(typeof remember==='function')remember()
+ remember()
  if(friends===6&&celebrations===0)celebrate(t+1.2)
 }
 function launchFrom(x,y,hue,n,spread=1){
@@ -669,7 +670,7 @@ function villageTap(x,y,down){
    const sp=views.village.L.spots[h]
    launchFrom(sp[0],sp[1]-sp[2]*.7,FRIENDS[h].hue,1)
    jingle(FRIENDS[h].root+(H.taps%3)*2)
-   if(typeof remember==='function')remember()
+   remember()
   }
   return
  }
@@ -719,6 +720,7 @@ function villageDance(dt){
   air.put(x,y,s.r*1.3,s.i,.72+.24*sin(now*1.8+s.a))
  }
  villageSky()
+ skyFigures(sparks,'village',now)
  // Lights: each lit home, the princess's flame and the tree.
  const lamps=U.lamps.value
  for(let h=0;h<6;h++){
@@ -806,7 +808,7 @@ function villageDance(dt){
   for(let h=0;h<6;h++){
    if(releases[h]===0&&party>1.8+h*.22){releases[h]=1;const sp=L.spots[h];launchFrom(sp[0],sp[1]-sp[2]*.6,FRIENDS[h].hue,8);jingle(FRIENDS[h].root,0)}
   }
-  if(releases[0]===1&&party>3.4){releases[0]=2;launchFrom(L.TX,L.ground-420,7,20,5);if(typeof remember==='function')remember()}
+  if(releases[0]===1&&party>3.4){releases[0]=2;launchFrom(L.TX,L.ground-420,7,20,5);remember()}
   for(let k=0;k<30;k++){
    const a=k/30*tau+party*.7,r=200+60*sin(party*2+k)
    sparks.put(L.TX+cos(a)*r*1.3,L.ground-300+sin(a)*r*.6,20,11+(k%2),.5*sin(pi*clamp(party/12)))

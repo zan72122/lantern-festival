@@ -316,6 +316,7 @@ function prepareBalcony(){
 function unravel(s,main){
  const t=skyTime
  s.burst=t;petalCount++
+ if(main)starStep(s.x,s.y)
  if(!s.bloomed){s.bloomed=true;opened++}
  const count=main?45:7
  for(let j=0;j<count;j++){
@@ -467,6 +468,7 @@ function skyDance(dt){
   const a=fireflies[j]
   stardust.put(W*a.u+sin(now+a.a)*11,a.v*1000+cos(now*.67+a.a)*12,a.r,11,.42+.33*sin(t*2+a.a))
  }
+ skyStars(close)
  watchers(close);skyBody.flush();petalBatch.flush();stardust.flush()
 }
 

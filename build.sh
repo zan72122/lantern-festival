@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(f, 'utf8')
 const three = read('vendor/three.module.min.js').replace(/export\s*\{([^}]+)\};?\s*$/, (_,body) =>
   'return {' + body.split(',').map(s=>s.trim().split(/\s+as\s+/).reverse().join(':')).join(',')+'}')
 if(!three.includes('return {') || three.includes('export{')) throw Error('Unexpected Three module')
-const src = ['paint','palace','pier','render','lake','balcony','village','game'].map(s=>read('src/'+s+'.js')).join('\n')
+const src = ['paint','palace','pier','render','lake','balcony','village','constellation','memory','game'].map(s=>read('src/'+s+'.js')).join('\n')
 fs.writeFileSync('dist/index.html',`<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>星空プリンセスの魔法キャンドルと空飛ぶランタン祭り</title>

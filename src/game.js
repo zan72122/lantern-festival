@@ -107,6 +107,7 @@ canvas.onpointerup=canvas.onpointercancel=e=>{
 function keepStar(s){
  s.t=-50
  if(skyKept<stars.length)stars[skyKept++].hue=s.i
+ dirty=true
 }
 function drift(){
  const t=now,festival=awaken<0?0:smooth((t-awaken)*.45)
@@ -181,6 +182,7 @@ function drift(){
   layer.put(x,y,r,s.i,1-smooth((k-.92)/.08),.16*d)
   if(age<1.35)sparks.put(x,y,r*1.08,13,.15*(1-age/1.35))
  }
+ skyFigures(sparks,mode,t)
 }
 // Look up during the ascent and settle back before the camera returns.
 function watchFlight(){
@@ -302,6 +304,7 @@ function frame(stamp){
  body.flush();water.flush();air.flush();actors.flush();magic.flush();sparks.flush()
  veil.visible=now-cutAt<1.45;fade.amount.value=1-smooth((now-cutAt)/1.45)
  renderFrame()
+ keepMemory()
  frames++
  if(stamp-last>=1000){fps=Math.round(frames*10000/(stamp-last))/10;frames=0;last=stamp}
  requestAnimationFrame(frame)
@@ -309,12 +312,14 @@ function frame(stamp){
 const originalSeed=seed
 dockedArt=boatArt(false,true,true)
 seed=originalSeed
+recall()
 resize()
 let timer
 addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(resize,160)})
 window.__lantern={
- state(){return {fps,errorCount:errors,lit,flying,skyKept,scene:mode,gardenCount,river,wing,opened,petalCount,seenStars,friends,treeLights,celebrations}},
+ state(){return {fps,errorCount:errors,lit,flying,skyKept,scene:mode,gardenCount,river,wing,opened,petalCount,seenStars,friends,treeLights,celebrations,constellations:starOrder.length,starDots,saves,restored}},
  goScene(name){if(['wide','pier','lake','boat','balcony','sky','village'].includes(name)){locked=true;change(name)}},
+ forget(){try{localStorage.removeItem(memoryKey)}catch(e){}},
  stroke(points){
   let down=true
   for(const p of points){

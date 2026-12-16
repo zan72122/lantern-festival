@@ -321,7 +321,7 @@ let lakeTouch=-99
 const seeds=new Float32Array(12).fill(-99)
 function plant(x){
  const n=min(11,floor(x*12))
- if(seeds[n]<0)gardenCount++
+ if(seeds[n]<0){gardenCount++;remember()}
  seeds[n]=lakeTime
  riverAt=min(riverAt,lakeTime+1.1)
  lakeTouch=lakeTime
