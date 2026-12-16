@@ -47,3 +47,15 @@
 - [NASA の Exploring the Milky Way](https://science.nasa.gov/wp-content/uploads/2023/10/Exploring_the_Milky_Way.pdf#page=21) の夜空に見える斜めの明るい帯、星の濃淡と暗い筋を参考に、青い星雲の中に明るい粒と暗い切れ目を作る。
 - [Thailand Foundation のイーペン](https://thailandfoundation.or.th/518234-v2/) では竹の骨に薄い紙を張り、下部に光源が付く。近づく灯は下から金色に透け、上部に紙の折れと地色を残す。
 - 星の鳥の形、灯が花びらにほどける動き、再び触れたときの応答、建物や橋と湖の位置関係は創作。支給の原画2枚は構図と配色、縮尺の比較だけに使った。
+
+## 拡充　森の灯りの村と星座　着手前の調査
+
+公開ページの本文だけを参照し、画像・素材は取り込まない。姫・ウサギ・キツネ・コジカ・紙灯・湖と城は既存の調査と描画を継承する。
+
+- [RSPB のモリフクロウ](https://www.rspb.org.uk/birds-and-wildlife/tawny-owl) は丸い体、顔の周りの暗い羽の輪、大きな暗色の目、耳羽なし、赤褐色の背と淡い腹。[BTO](https://www.bto.org/volunteer-surveys/project-owl/learn-about-owls/tawny-owl) は顔盤が淡く無地に近いと記す。村のフクロウは耳羽を付けず、淡い顔盤に暗い同心の縁と大きな黒目、肩の白い斑を描く。樹皮に溶け込む色なので、家の木の洞は灯った時だけ輪郭が浮かぶようにする。
+- [Kent Wildlife Trust のキタリス](https://www.kentwildlifetrust.org.uk/wildlife-explorer/mammals/red-squirrel) は小さめの体、赤い毛、大きな耳の房。[Woodland Trust](https://woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/red-squirrel) は冬に耳の房が伸びると記す。祭りの夜は冬と見なし房を付け、尾は一色の太い房として背に巻き上げる。
+- [The Wildlife Trusts のハリネズミ](https://www.wildlifetrusts.org/node/1) は針が変化した毛で約7000本、[Mammal Society](https://mammal.org.uk/british-mammals/european-hedgehog) は茶色の尖った毛深い顔、小さな黒い目と鼻。[RSPCA](https://www.rspca.org.uk/adviceandwelfare/wildlife/animals/hedgehogs) は針の長さ2〜3cm。背は先の淡い短い針を重ね、顔は柔らかい毛で丸く描き、怖くならないよう針は寝かせる。
+- [Woodland Trust のベニテングタケ](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/fungi-and-lichens/fly-agaric) と [NC State Extension](https://plants.ces.ncsu.edu/plants/amanita-muscaria/) は赤い傘と白〜クリーム色のいぼ(外被膜の名残)。ハリネズミのきのこの家は絵本の定番形として赤い傘と白いいぼを使う。食べ物としては描かない。
+- [Country Life の英国のコテージ様式](https://www.countrylife.co.uk/property/small-beautiful-10-types-cottage-youll-find-britain-180933) と [Homedit](https://www.homedit.com/house-styles/english-cottage-architecture) は、厚い壁と奥まった小窓、急勾配の茅葺き、茅を眉形に切り上げた窓を挙げる。キツネとコジカの家は白い塗り壁、深い窓枠、眉窓のある茅葺き屋根にする。
+- [Festive Lights の電飾の吊り方](https://www.festive-lights.com/using-catenary-wire-and-festoon-poles) は支持線に一定間隔で電球を留める方式、[Lighting Design Online](https://www.lightingdesignonline.com/pages/solution/engineered-catenary-grid) は径間の10〜15%のたわみを目安とする。家と家、家と灯りの木を結ぶ電飾はたわみ12%の懸垂線にし、電球を等間隔に置いて端から順に灯す連鎖に使う。
+- 家の配置、友だちの性格づけ、灯りを届ける魔法、灯りの木、星座の形と動きは創作による。
