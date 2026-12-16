@@ -1,0 +1,3 @@
+# Generated: ./build.sh writes dist/, scripts/shoot.mjs writes qa/
+dist/
+qa/
