@@ -24,6 +24,7 @@ function burst(){
   let u=rand(),v=rand()
   wish(u,v,pick(festivalColors),now+v*1.9,(j%12===0?rr(105,163):rr(7,51))*(.63+v*.45),true)
  }
+ if(friends)friendBurst()
 }
 function chime(x,y){
  if(!audio||now<nextTone)return
@@ -38,6 +39,7 @@ function chime(x,y){
 function paint(x,y,down){
  if(village){villageTap(x,y,down);return}
  if(aloft){if(!tapTarget)gather(x,y,down);return}
+ if(down&&near&&!boating)pierTap(x,y)
  const d=Math.hypot((x-fingerX)*W,(y-fingerY)*1000)
  if(!down&&d<13)return
  let n=down?1:min(28,Math.ceil(d/45))
@@ -73,6 +75,7 @@ function destination(x,y){
  if(!boating){
   if(abs(x-castleX)<(near?116:163)&&y<shore-58&&y>shore-(near?385:529))return near?'balcony':'sky'
   if(Math.abs(x-W+134)<104&&Math.abs(y-(near?568:756))<75)return 'lake'
+  if(!near&&x<W*.36&&y>shore-110&&y<shore+30)return 'village'
  }else if(mode==='lake'){
   if(abs(x-boatX)<160&&abs(y-boatY)<116)return 'boat'
   if(abs(x-W*.82)<110&&y<shore+40&&y>shore-150)return 'village'
@@ -275,6 +278,15 @@ function foreground(){
   magic.put(x,y-34,114,10,a*.86,sin(t*6)*.12)
   sparks.put(x,y,219,13,a*.46)
   sparks.put(x,y,100+min(.84,dt)*67,22,a*.58,t*.87)
+ }
+ if(near)pierFriends()
+ else if(!boating){
+  // The forest village on the far shore calls with a ring of its own.
+  const ring=(t*.5)%1,vx=W*.17,vy=shore-28
+  for(let k=0;k<3+friends;k++)sparks.put(vx-60+k*22,vy+sin(t*2+k)*3,44+5*k,13,.35+.12*sin(t*2+k))
+  air.put(vx,vy-50-5*sin(t*1.3),64,friends?FRIENDS[floor(t*.3)%6].hue:4,.95,.1*sin(t))
+  sparks.put(vx,vy-50-5*sin(t*1.3),110,13,.4+.1*sin(t*3))
+  sparks.put(vx,vy-34,60+ring*150,25,.55*(1-ring))
  }
 }
 let origin=0,frames=0,last=0

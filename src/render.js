@@ -88,9 +88,13 @@ function atlas(){
   else if(i===20){begin(4,66,1.13);pet(false,true);end()}
   else if(i===21){
    // A soft beam joining two stars of a constellation; no random draws here.
-   rect(-128,-128,256,256,lin(0,-128,0,128,'#fff4dc00','#fff4dc30','#fffaf0ff','#fff4dc30','#fff4dc00'))
-   c.globalCompositeOperation='destination-in'
-   rect(-128,-128,256,256,lin(-128,0,128,0,'#00000000','#000000ff','#000000ff','#000000ff','#00000000'))
+   // Masked on its own canvas: compositing on the atlas would erase every tile.
+   const b=document.createElement('canvas');b.width=b.height=256
+   const g=b.getContext('2d'),fill=(x,y,X,Y,stops)=>{const f=g.createLinearGradient(x,y,X,Y);stops.forEach((s,k)=>f.addColorStop(k/(stops.length-1),s));g.fillStyle=f;g.fillRect(0,0,256,256)}
+   fill(0,0,0,256,['#fff4dc00','#fff4dc30','#fffaf0ff','#fff4dc30','#fff4dc00'])
+   g.globalCompositeOperation='destination-in'
+   fill(0,0,256,0,['#00000000','#000000ff','#000000ff','#000000ff','#00000000'])
+   c.drawImage(b,-128,-128,256,256)
   }
   else if(i===22)sparkle(0,0,79)
   else if(i===23)oval(0,0,116,21,lin(-116,0,116,0,'#10052500','#14092599','#140520c2','#13041e99','#10032200'))
@@ -378,6 +382,7 @@ function change(name,blend=false){
   views.village=makeVillage()
   seed=save
  }
+ if(!friendSheet&&friends&&(name==='pier'||village))prepareVillage()
  if(friendBatch){friendBatch.flush();glowBatch.flush();paneBatch.flush();villageBody.flush()}
  if(aloft&&!views[name]){
   const save=seed

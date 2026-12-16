@@ -432,6 +432,22 @@ function friendArt(){
    for(let k=-3;k<=3;k++)line(-60*sqrt(1-(k/3.4)**2),k*20,60*sqrt(1-(k/3.4)**2),k*20,'#7a3a2a50',1.2)
    rect(-26,-80,52,12,lin(-26,0,26,0,...gold));rect(-22,68,44,12,lin(-22,0,22,0,...gold))
    line(0,80,0,116,'#ffd27a',3)
+  }else if(i>=26){
+   // Moonflower (Ipomoea alba), the night-opening bloom carried from the river.
+   const pink=i===27
+   glow(0,0,122,pink?'#ff9ad060':'#b8dcff60')
+   for(const a of [-2.3,-.9,.5,1.9]){
+    begin(0,0,1,1,a)
+    path('M0 0Q34 -30 96 -8Q40 26 0 0Z',lin(0,0,96,0,'#1e3a2a','#3f6a44','#27452f'),'#8aa86a60',1.2)
+    end()
+   }
+   const p=new Path2D()
+   for(let k=0;k<=80;k++){const a=k/80*tau,r=74*(1+.1*cos(5*a));k?p.lineTo(r*cos(a),r*sin(a)*.9):p.moveTo(r*cos(a),r*sin(a)*.9)}
+   p.closePath()
+   draw(p,rad(0,0,80,'#fffff4',pink?'#ffe6f4':'#eef6ff',pink?'#f4b0d6':'#bcd6ff',pink?'#c070a8':'#7a9ad8'),'#ffffffb0',2)
+   for(let k=0;k<5;k++){const a=k/5*tau-pi/2;path(`M0 0Q${30*cos(a+.2)} ${27*sin(a+.2)} ${70*cos(a)} ${63*sin(a)}`,null,pink?'#e0a0c890':'#c8dcf090',3)}
+   glow(0,0,40,'#fffbe0c0');oval(0,0,13,12,rad(0,0,14,'#fffce0','#e8f0a0','#b8c870'))
+   for(let k=0;k<5;k++)oval(9*cos(k*1.26),8*sin(k*1.26),2.4,2.4,'#fff6c0')
   }
   end()
  }
@@ -549,7 +565,7 @@ function prepareVillage(){
  const restore=seed
  seed=909
  friendSheet=friendArt()
- friendBatch=new Batch(40,4.5,undefined,false,friendSheet)
+ friendBatch=new Batch(80,4.5,undefined,false,friendSheet)
  glowBatch=new Batch(260,6.5,T.AdditiveBlending,false,friendSheet)
  paneBatch=new Batch(40,3.15,T.AdditiveBlending,false,friendSheet)
  const girl=surface(740,740,1.4)
@@ -598,6 +614,13 @@ function makeVillage(){
  const d=p=>Math.hypot(p.x-L.TX,(p.y-L.ground+430)*1.6)
  const spots=L.crown.filter(p=>p.y>40).sort((p,q)=>d(p)-d(q))
  L.fruit=spots.slice(0,96).map((p,k)=>({...p,hue:k%8,a:rand()*tau}))
+ // Each reach of the river planted in B opens a patch of moonflowers in the
+ // meadow here, left to right in the same order, around the path.
+ L.moon=Array.from({length:12},(_,n)=>Array.from({length:3},(_,k)=>{
+  let x=W*(.02+.96*(n+.2+.3*k)/12)+rr(-10,10)
+  if(abs(x-W*.51)<150)x=W*.51+(x<W*.51?-150:150)-rr(0,30)*(x<W*.51?1:-1)
+  return {x,y:rr(928,982),s:rr(48,70),tile:26+(n+k)%2,a:rand()*tau}
+ }))
  return {env:environment(glass),back:skyMap(bg),glass:skyMap(glass),front:texture(fg),index:paintedCells(fg),h:shore,L}
 }
 // ---------- play ----------
@@ -771,6 +794,15 @@ function villageDance(dt){
   magic.put(f.x+sway,f.y+14,34+10*flash,f.hue,.95,.1*sin(now+f.a))
   sparks.put(f.x+sway,f.y+16,70+40*flash,13,.32+.5*flash)
  }
+ // Moonflowers from the river open as the village is reached.
+ for(let n=0;n<12;n++){
+  if(seeds[n]<0)continue
+  for(const f of L.moon[n]){
+   const open=smooth((t-.6-n*.12-f.a*.05)*1.4),sway=sin(now*1.1+f.a)*.08
+   friendBatch.put(f.x,f.y-f.s*.2,f.s*open,f.tile,open,sway,f.s*open)
+   sparks.put(f.x,f.y-f.s*.2,f.s*2.4,13,.22*open+.06*sin(now*2+f.a))
+  }
+ }
  // Deliveries in flight from the princess's hand.
  for(const d of deliveries){
   const a=(t-d.t)/.95
@@ -778,7 +810,7 @@ function villageDance(dt){
   if(a>=1){if(homes[d.h].wait)arrive(d.h);continue}
   const hook=L.meta[d.h].hook,u=smooth(a)
   const x=d.x+(hook.x-d.x)*u,y=d.y+(hook.y-d.y)*u-sin(pi*a)*140
-  magic.put(x,y,58,FRIENDS[d.h].hue,1,.2*sin(a*9))
+  magic.put(x,y,112,FRIENDS[d.h].hue,1,.2*sin(a*9))
   sparks.put(x,y,150,13,.6)
   for(let k=1;k<8;k++){const b=max(0,a-k*.03),v=smooth(b);sparks.put(d.x+(hook.x-d.x)*v,d.y+(hook.y-d.y)*v-sin(pi*b)*140,30-3*k,11,.6-.07*k)}
  }
@@ -844,4 +876,63 @@ function villageDance(dt){
  sparks.put(L.boat.x,L.boat.y+20,100,13,.3+.15*sin(now*3))
  for(const [x,y] of L.posts)sparks.put(x,y,120,13,.45+.08*sin(now*7+x))
  friendBatch.flush();glowBatch.flush();paneBatch.flush();villageBody.flush()
+}
+
+// ---------- friends at the pier (scene A) ----------
+// Invited residents come to the pier and join the next festival with a
+// lantern of their own colour. [x, y of feet, size, facing]
+const pierJoy=new Float32Array(6).fill(-9)
+function pierSpots(){
+ const X=W*.34
+ return [[X+416,748,150,-1],[X-313,886,124,-1],[W-350,980,176,1],[W-96,996,256,1],[W-226,988,222,1],[X+452,984,94,1]]
+}
+// Each visitor's own lantern floats just above its head, ready to go.
+function pierLamp(h){const [x,y,size,face]=pierSpots()[h];return [x+face*size*.12,y-size*1.02-14]}
+function pierFriends(){
+ if(!friendSheet||!friends)return
+ const t=now,spots=pierSpots(),since=t-launch,party=launch>=0&&since>-.5&&since<7
+ for(let h=0;h<6;h++){
+  if(!(friendMask>>h&1))continue
+  const [x,y,size,face]=spots[h],joy=t-pierJoy[h]
+  const j=hop(joy)+(party?hop((since+3-h*.17)%1.25)*.6:0)
+  const glad=joy<1.9||party
+  const look=(fingerX*W-x)/W
+  const S=size*(1+.02*sin(t*2.2+h))
+  friendBatch.put(x,y-size*100/256-j*size*.3,face*size*(1+.04*j),FRIENDS[h].tile+(glad?1:0),1,.06*sin(t*1.4+h)+.08*look*face+.1*j*face,S*(1-.05*j))
+  const [lx,ly]=pierLamp(h),bob=4*sin(t*2+h)-j*size*.3
+  if(!party||since<2.2+h*.2||since>6.5){
+   magic.put(lx,ly+bob,104+size*.12,FRIENDS[h].hue,1,.12*sin(t*1.7+h))
+   sparks.put(lx,ly+bob,150,13,.3+.08*sin(t*5+h))
+  }
+  if(joy<1.8)for(let k=0;k<4;k++){
+   const a=joy-k*.13
+   if(a>0)glowBatch.put(x+(k-1.5)*16+sin(a*4+k)*12,y-size*.95-a*110,20+k*3,k%2?15:16,(1-a/1.8)*.9,.3*sin(a*3+k))
+  }
+ }
+ friendBatch.flush();glowBatch.flush()
+}
+// A touch near a visitor: it hops and lets its lantern go, as often as wished.
+function pierTap(x,y){
+ if(!friendSheet||!friends)return
+ const spots=pierSpots()
+ for(let h=0;h<6;h++){
+  if(!(friendMask>>h&1))continue
+  const [fx,fy,size]=spots[h]
+  if(Math.hypot(x*W-fx,y*1000-(fy-size*.4))>size*.62||now-pierJoy[h]<.45)continue
+  pierJoy[h]=now
+  const [lx,ly]=pierLamp(h)
+  wish(lx/W,ly/1000,FRIENDS[h].hue,now,rr(70,100))
+  jingle(FRIENDS[h].root)
+ }
+}
+// The festival grows by a dozen lanterns for every friend.
+function friendBurst(){
+ for(let h=0;h<6;h++){
+  if(!(friendMask>>h&1))continue
+  const [lx,ly]=near?pierLamp(h):[0,0]
+  for(let k=0;k<12;k++){
+   const u=near?(lx+rr(-40,40))/W:rr(.04,.96),v=near?(ly+rr(-30,20))/1000:rr(.72,.96)
+   wish(clamp(u),clamp(v),FRIENDS[h].hue,now+2.2+h*.2+k*.09,rr(36,84)*(near?1:.8),true)
+  }
+ }
 }

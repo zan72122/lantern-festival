@@ -375,8 +375,9 @@ function sail(dt){
   // The far-shore village calls with a ring; each friend adds a porch light.
   const vx=W*.82,vy=shore-24,ring=(t*.5)%1
   for(let k=0;k<3+friends;k++){const a=k*2.4;sparks.put(vx+cos(a)*(14+k*8),vy+sin(a)*5-k,54+7*k,13,.42+.14*sin(t*2+k))}
-  air.put(vx,vy-58-6*sin(t*1.3),24,friends?FRIENDS[floor(t*.3)%6].hue:4,.95,.1*sin(t))
-  sparks.put(vx,vy-40,50+ring*110,25,.5*(1-ring))
+  air.put(vx,vy-66-6*sin(t*1.3),74,friends?FRIENDS[floor(t*.3)%6].hue:4,.95,.1*sin(t))
+  sparks.put(vx,vy-66-6*sin(t*1.3),120,13,.45+.1*sin(t*3))
+  sparks.put(vx,vy-44,70+ring*170,25,.62*(1-ring))
   water.put(vx,shore+38,9,4,.52,0,118)
  }
  // A spreading wake. The star reserve widens the blue and pink strands.
