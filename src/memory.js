@@ -3,7 +3,7 @@
 // village, the lantern tree and the constellations. Stored in this browser
 // only (localStorage); nothing leaves the device.
 const memoryKey='lantern-festival-memory-v1'
-let dirty=false,lastSave=-99,saves=0,restored=false
+let dirty=false,lastSave=-99,saves=0,restored=false,forgotten=false
 function remember(){dirty=true}
 function snapshot(){
  let hues=''
@@ -15,6 +15,7 @@ function snapshot(){
  return {v:1,lit,hues,garden,friends:friendMask,tree:treeLights,released:villageReleased,celebrations,sky:typeof skyMemory==='function'?skyMemory():null}
 }
 function save(){
+ if(forgotten)return
  dirty=false;lastSave=now
  try{localStorage.setItem(memoryKey,JSON.stringify(snapshot()));saves++}catch(e){}
 }

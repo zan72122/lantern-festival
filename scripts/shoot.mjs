@@ -12,8 +12,8 @@ try{pw=require('playwright')}catch{pw=require('../../wp-tools/node_modules/playw
 const cache=homedir()+'/.cache/ms-playwright/'
 const exe=process.env.CHROME || (existsSync(cache)&&readdirSync(cache).filter(s=>s.startsWith('chromium_headless_shell-')).sort().reverse().map(s=>cache+s+'/chrome-headless-shell-linux64/chrome-headless-shell').find(s=>existsSync(s)))
 const root=new URL('../',import.meta.url),args=process.argv.slice(2)
-const sky=args.includes('--sky'),empty=args.includes('--empty')
-const quick=empty||sky||args.includes('--quick')||args.includes('--lake'),bench=args.includes('--bench'),auto=args.includes('--auto'),manual=quick||bench||auto
+const sky=args.includes('--sky'),empty=args.includes('--empty'),persist=args.includes('--persist'),starsMode=args.includes('--stars')
+const quick=empty||sky||persist||starsMode||args.includes('--quick')||args.includes('--lake'),bench=args.includes('--bench'),auto=args.includes('--auto'),manual=quick||bench||auto
 const out=fileURLToPath(new URL('qa/'+(process.env.RUN||'')+'/',root))
 mkdirSync(out,{recursive:true})
 const options={executablePath:exe||undefined,args:['--disable-accelerated-2d-canvas','--no-zygote','--single-process','--disable-gpu-sandbox','--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}
@@ -87,6 +87,27 @@ try{
     const times=Array.from({length:25},(_,i)=>run(base+150+i*31))
     result[scene]={times,medianMs:times.slice().sort((a,b)=>a-b)[12],meanMs:times.reduce((a,b)=>a+b)/times.length}
    }
+   if(!only&&!ab){
+    // Expansion: the village festival, then the pier and its festival with
+    // all six friends and their lanterns.
+    const tap=(u,v)=>{const c=document.querySelector('canvas');for(const type of ['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(type,{pointerId:41,pointerType:'touch',clientX:u*innerWidth,clientY:v*innerHeight}))}
+    __lantern.goScene('village');run(50000)
+    const T=__lantern.targets()
+    for(let k=0;k<6;k++){tap(...T.tree);run(50300+k*300)}
+    run(53000);run(54500);run(55500)
+    const measure=(name,scene,base)=>{
+     __lantern.goScene(scene)
+     for(let i=0;i<5;i++)run(base+i*21)
+     const times=Array.from({length:25},(_,i)=>run(base+150+i*31))
+     result[name]={times,medianMs:times.slice().sort((a,b)=>a-b)[12],meanMs:times.reduce((a,b)=>a+b)/times.length}
+    }
+    measure('village','village',56500)
+    result.villageState=__lantern.state()
+    __lantern.goScene('pier');run(60000);__lantern.stroke([[.50,.69],[.61,.58],[.73,.61],[.81,.49]])
+    run(62000);run(63500)
+    measure('pierFriends','pier',64300)
+    result.pierFriendsState=__lantern.state()
+   }
    result.lakeAvgMs=(result.lake.medianMs+result.boat.medianMs)/2
    if(!only)result.avgMs=(result.pier.medianMs+result.wide.medianMs)/2
    return result
@@ -116,6 +137,66 @@ try{
   assert.equal(states['one-again'].opened,states['one-touch'].opened)
   assert.equal(states['one-again'].petalCount,states['one-touch'].petalCount+1)
   assert.equal(states['one-again'].skyKept,1)
+  writeFileSync(out+'states.json',JSON.stringify({manual,states,errors},null,2))
+ }else if(persist){
+  // What the child made is kept in this browser and restored next time.
+  await capture('fresh')
+  assert.equal(states.fresh.restored,false)
+  await stroke();await tick(3500);await tick(22500)
+  await scene('village');await tick(22700)
+  const v=await page.evaluate(()=>__lantern.targets())
+  await tap(...v.tree);await tick(23000);await tap(...v.tree);await tick(23300);await tick(25000)
+  await capture('persist-village')
+  assert.equal(states['persist-village'].friends,2)
+  await scene('boat');await page.evaluate(()=>__lantern.stroke([[.2,.7],[.5,.75],[.85,.72]]));await tick(25400)
+  await scene('balcony');await tick(26000)
+  for(let k=0;k<8;k++){await page.evaluate(k=>__lantern.stroke([[.45+k*.06,.12],[.48+k*.06,.3],[.5+k*.06,.45]]),k);await tick(26400+k*350)}
+  await tick(52000);await tick(55000)
+  await capture('persist-before')
+  const kept=states['persist-before']
+  assert(kept.saves>0)
+  assert(kept.gardenCount>0)
+  assert(kept.petalCount>0)
+  await page.reload();await page.evaluate(()=>draw(100))
+  await tick(400);await capture('restored')
+  const back=states.restored
+  assert.equal(back.restored,true)
+  for(const key of ['friends','gardenCount','constellations','starDots','lit','celebrations'])assert.equal(back[key],kept[key],key)
+  assert.equal(back.skyKept,kept.skyKept+kept.flying)
+  assert.equal(back.treeLights,kept.treeLights)
+  await scene('pier');await tick(700);await capture('restored-pier')
+  await scene('village');await tick(1000);await capture('restored-village')
+  await scene('sky');await tick(1400);await capture('restored-sky')
+  assert.equal(states['restored-sky'].seenStars,back.skyKept)
+  await page.evaluate(()=>__lantern.forget())
+  await page.reload();await page.evaluate(()=>draw(100))
+  await tick(400);await capture('forgotten')
+  assert.equal(states.forgotten.restored,false)
+  for(const key of ['friends','gardenCount','constellations','skyKept','lit'])assert.equal(states.forgotten[key],0,key)
+  writeFileSync(out+'states.json',JSON.stringify({manual,states,errors},null,2))
+ }else if(starsMode){
+  // Constellations: each lantern turned to petals in C lights one star; a
+  // finished figure runs across the sky and then rests in every sky.
+  await stroke();await tick(3500);await tick(22500)
+  await scene('balcony');await tick(23000);await capture('stars-start')
+  assert.equal(states['stars-start'].starDots,0)
+  let t=23000,built=null
+  for(let k=0;k<80&&!built;k++){
+   const x=.43+(k*.137)%.52,y=.08+(k*.293)%.4
+   await page.evaluate(([x,y])=>__lantern.stroke([[x,y],[x+.03,y+.02],[x+.06,y]]),[x,y])
+   t+=400;await tick(t)
+   const st=await page.evaluate(()=>__lantern.state())
+   if(st.starDots>0&&!states['stars-build'])await capture('stars-build')
+   if(st.constellations>0)built=st
+  }
+  assert(built,'a constellation is completed')
+  await tick(t+1600);await capture('stars-awake')
+  await tick(t+6500);await capture('stars-rest')
+  assert.equal(states['stars-rest'].constellations,1)
+  for(const [k,name] of ['pier','wide','lake','boat','sky','village'].entries()){
+   await scene(name);await tick(t+6800+k*300);await capture('stars-'+name)
+   assert.equal(states['stars-'+name].constellations,1)
+  }
   writeFileSync(out+'states.json',JSON.stringify({manual,states,errors},null,2))
  }else if(sky){
   await scene('pier');await stroke();await tick(3500);await tick(22500)
@@ -293,7 +374,52 @@ try{
    await tick(216000)
    assert.equal((await tap(.125,.32)).scene,'wide')
   }
-  writeFileSync(out+'states.json',JSON.stringify({manual,idleMs,lakeIdleMs,skyIdleMs,states,errors},null,2))
+  // Scene D: the forest village across the lake. Lights carried to each
+  // home, the friends' festival, and the friends coming to the pier.
+  await scene('lake');await tick(216300,150)
+  const beacon=(await page.evaluate(()=>__lantern.targets())).village
+  assert.equal((await tap(...beacon)).scene,'village')
+  await tick(216600,300);await capture('village')
+  assert.equal(states.village.friends,0)
+  const spots=await page.evaluate(()=>__lantern.targets())
+  await tap(...spots.homes[4]);await tick(217900,1300);await capture('village-deliver')
+  assert.equal(states['village-deliver'].friends,1)
+  for(let k=0;k<5;k++){await tap(...spots.tree);await tick(218100+k*250,220)}
+  await tick(221000,2000);await capture('village-friends')
+  assert.equal(states['village-friends'].friends,6)
+  await tick(225200,4200);await tick(226200,1000);await tick(228200,2000);await capture('village-party')
+  assert.equal(states['village-party'].celebrations,1)
+  assert(states['village-party'].lit>=states['village-deliver'].lit+68)
+  assert(states['village-party'].treeLights>states.village.treeLights)
+  assert(states['village-party'].flying>=40)
+  await tap(...spots.homes[3]);await tick(228500,300);await capture('village-friend-touch')
+  assert.equal(states['village-friend-touch'].lit,states['village-party'].lit+1)
+  const villageStart=performance.now()
+  await tick(286800,60000)
+  const villageIdleMs=performance.now()-villageStart
+  if(!manual){assert(villageIdleMs>=60000);assert(states['village-friend-touch'].fps>=0)}
+  await capture('village-idle')
+  assert.equal(states['village-idle'].flying,0)
+  assert.equal(states['village-idle'].skyKept,states['village-idle'].lit)
+  await scene('pier');await tick(287000,150);await capture('pier-friends')
+  assert.equal(states['pier-friends'].friends,6)
+  const visitors=(await page.evaluate(()=>__lantern.targets())).friends
+  await tap(...visitors[0]);await tick(287300,250);await capture("pier-friend-touch")
+  assert.equal(states['pier-friend-touch'].lit,states['pier-friends'].lit+2)
+  await tick(290800,3500);await tick(293800,3000);await capture('pier-friends-festival')
+  assert(states['pier-friends-festival'].lit>=states['pier-friend-touch'].lit+312+72)
+  assert(states['pier-friends-festival'].flying>=300)
+  if(quick){
+   await scene('village');await tick(294000)
+   const d=await page.evaluate(()=>__lantern.targets())
+   assert.equal((await tap(...d.boat)).scene,'lake')
+   await scene('village');await tick(294300)
+   assert.equal((await tap(...d.castle)).scene,'wide')
+   await tick(294600)
+   const w=await page.evaluate(()=>__lantern.targets())
+   assert.equal((await tap(...w.village)).scene,'village')
+  }
+  writeFileSync(out+'states.json',JSON.stringify({manual,idleMs,lakeIdleMs,skyIdleMs,villageIdleMs,states,errors},null,2))
  }
  assert.deepEqual(errors,[])
  console.log('PASS',out)

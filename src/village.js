@@ -657,7 +657,7 @@ function arrive(h){
 }
 function launchFrom(x,y,hue,n,spread=1){
  for(let k=0;k<n;k++){
-  wish((x+rr(-30,30)*spread)/W,(y+rr(-20,10))/1000,k%3===0?pick(festivalColors):hue,now+k*.11,rr(40,92),false,rr(8.5,11))
+  wish((x+rr(-30,30)*spread)/W,(y+rr(-20,10))/1000,k%3===0?pick(festivalColors):hue,now+k*.11,rr(58,120),false,rr(8.5,11))
   villageReleased++
  }
  treeLights=min(96,treeLights+max(1,n>>2))
@@ -719,7 +719,8 @@ function villageSky(){
   const x=W*(s.x+u*(s.u-s.x)*.8)+twirl*(d*70+60*sin(k*5))
   const y=s.y*1000*(1-u)+u*(30+s.v*300)-twirl*60
   const r=s.r*(1-.86*u)*(.45+.55*smooth(age*4))
-  air.put(x,y,r,s.i,1-smooth((k-.92)/.08),.16*d)
+  // Lanterns rise from the village itself, so they pass in front of the tree.
+  magic.put(x,y,r,s.i,1-smooth((k-.92)/.08),.16*d)
   if(age<1)sparks.put(x,y,r*1.1,13,.2*(1-age))
  }
 }

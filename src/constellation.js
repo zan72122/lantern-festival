@@ -86,7 +86,7 @@ function starStep(x,y){
  c.t=t;c.x=x;c.y=y;c.k=starDots
  dotAt[starDots]=t+.6
  starDots++
- bell(starDots)
+ bell(starDots);remember()
  if(starDots>=S.pts.length){
   if(!starDone[starShape])starOrder.push(starShape)
   starDone[starShape]=min(9,starDone[starShape]+1)
@@ -152,7 +152,9 @@ function skyMemory(){return {done:Array.from(starDone),order:starOrder.slice(),s
 function skyRecall(d){
  if(Array.isArray(d.done))d.done.forEach((n,k)=>{if(k<SHAPES.length)starDone[k]=min(9,+n||0)})
  if(Array.isArray(d.order))for(const k of d.order)if(starDone[k]&&!starOrder.includes(k))starOrder.push(k)
- starShape=SHAPES[d.shape]?d.shape:nextShape()
- starDots=min(SHAPES[starShape].pts.length-1,max(0,+d.dots||0))
+ // A figure saved mid-awakening is already counted: start the next one.
+ const dots=max(0,floor(+d.dots||0))
+ if(!SHAPES[d.shape]||dots>=SHAPES[d.shape].pts.length){starShape=nextShape();starDots=0}
+ else{starShape=d.shape;starDots=dots}
  for(let j=0;j<starDots;j++)dotAt[j]=-50
 }

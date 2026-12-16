@@ -331,7 +331,17 @@ addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(resize,160)}
 window.__lantern={
  state(){return {fps,errorCount:errors,lit,flying,skyKept,scene:mode,gardenCount,river,wing,opened,petalCount,seenStars,friends,treeLights,celebrations,constellations:starOrder.length,starDots,saves,restored}},
  goScene(name){if(['wide','pier','lake','boat','balcony','sky','village'].includes(name)){locked=true;change(name)}},
- forget(){try{localStorage.removeItem(memoryKey)}catch(e){}},
+ // Forget what was kept (for tests): nothing is saved again in this page.
+ forget(){forgotten=true;try{localStorage.removeItem(memoryKey)}catch(e){}},
+ // Normalised tap points of the current composition, for tests.
+ targets(){
+  const n=(x,y)=>[x/W,y/1000]
+  if(village){const L=views.village.L;return {homes:L.spots.map(s=>n(s[0],s[1]-s[2]*.35)),tree:n(L.TX,L.ground-450),boat:n(L.boat.x,L.boat.y),castle:n(L.castle,L.shore-90)}}
+  if(mode==='lake')return {village:n(W*.82,shore-60)}
+  if(mode==='wide')return {village:n(W*.17,shore-50)}
+  if(mode==='pier')return {friends:pierSpots().map(s=>n(s[0],s[1]-s[2]*.4))}
+  return {}
+ },
  stroke(points){
   let down=true
   for(const p of points){
