@@ -107,10 +107,11 @@ function normals(){
  const t=new T.DataTexture(data,256,256)
  t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
-const U={lake:{value:0},hullPos:{value:new T.Vector2()},touch:{value:new T.Vector3()},probe:{value:null},time:{value:0},lit:{value:0},width:{value:1400},shore:{value:430},back:{value:null},glass:{value:null},front:{value:null},sheet:{value:atlas()},waves:{value:normals()}}
+const U={lamps:{value:Array.from({length:8},()=>new T.Vector3())},lake:{value:0},hullPos:{value:new T.Vector2()},touch:{value:new T.Vector3()},probe:{value:null},time:{value:0},lit:{value:0},width:{value:1400},shore:{value:430},back:{value:null},glass:{value:null},front:{value:null},sheet:{value:atlas()},waves:{value:normals()}}
 const common=`
 uniform float time,lit,width,shore,lake;uniform vec2 hullPos;
 uniform vec3 touch;
+uniform vec3 lamps[8];
 uniform sampler2D probe;
 vec3 radiance(vec3 base){
  return base*(.035+base*.52);
@@ -124,7 +125,14 @@ vec3 surfaceLight(vec3 base,vec2 p,vec3 normal){
  vec3 direct=vec3(1.,.40,.126)*(f*1.26+heat*1.12);
  vec2 lamp=p-vec2(.34*width-294.,515.),post=p-vec2(.34*width+416.,799.);
  if(shore<500.)direct+=vec3(1.1,.52,.19)*(1./(1.+dot(lamp,lamp)*.000061)+1./(1.+dot(post,post)*.000061));
- if(lake==3.){
+ if(lake==4.){
+  // Village: the porch lights the child has given, the tree and the princess.
+  direct=vec3(1.,.47,.19)*(.16+heat*1.05);
+  for(int i=0;i<8;i++){
+   vec2 q=p-lamps[i].xy;
+   direct+=vec3(1.,.55,.24)*lamps[i].z/(1.+dot(q,q)*.000062);
+  }
+ }else if(lake==3.){
   vec2 flame=p-hullPos,post=p-vec2(.552*width,447.);
   vec2 palm=p-vec2(.237*width+177.,555.);
   direct=vec3(1.,.51,.22)*(.17+heat+1.58/(1.+dot(flame,flame)*.000026)
@@ -333,11 +341,11 @@ class Batch{
    `:`
    vec4 col=texture2D(sheet,${solo?"a":"(base+clamp(a,.01,.99))*vec2(.25,1./7.)"});
 
-   vec3 light=${sheet&&!solo?(layer===5.5?'radiance(col.rgb)*1.15':layer===1.4?'vec3(1.58)*col.rgb*(tile==24.?vec3(1.,.51,.11):tile==25.?vec3(.052,.81,1.):tile==26.?vec3(.37,.09,1.):vec3(1.,.15,.34))':'radiance(col.rgb)*(.79+.48*smoothstep(.69,1.,col.r))'):layer===4||solo?'surfaceLight(col.rgb,p,vec3(local.x-.38,.4-local.y,1.))':'radiance(col.rgb)*(tile<10.?(tile<8.?1.41:1.12):tile==10.?1.65:2.19)'};
+   vec3 light=${sheet&&!solo?(layer===4.5?'surfaceLight(col.rgb,p,vec3(local.x-.38,.4-local.y,1.))':layer===6.5||layer===3.15?'radiance(col.rgb)*2.3':layer===5.5?'radiance(col.rgb)*1.15':layer===1.4?'vec3(1.58)*col.rgb*(tile==24.?vec3(1.,.51,.11):tile==25.?vec3(.052,.81,1.):tile==26.?vec3(.37,.09,1.):vec3(1.,.15,.34))':'radiance(col.rgb)*(.79+.48*smoothstep(.69,1.,col.r))'):layer===4||solo?'surfaceLight(col.rgb,p,vec3(local.x-.38,.4-local.y,1.))':'radiance(col.rgb)*(tile<10.?(tile<8.?1.41:1.12):tile==10.?1.65:2.19)'};
    gl_FragColor=vec4(sqrt(light/3.),col.a*power);
    `}
   }`,layer,solo||sheet?{...U,sheet:{value:sheet||portrait()}}:U,blend)
-  if(layer===4){batchMesh.material.side=T.DoubleSide;batchMesh.material.forceSinglePass=true}
+  if(layer===4||layer===4.5){batchMesh.material.side=T.DoubleSide;batchMesh.material.forceSinglePass=true}
  }
  put(x,y,w,i,a=1,angle=0,h=w,refl=0){
   if(a<=0||x< -abs(w)||x>W+abs(w)||y< -h||y>1000+h||this.n>=this.center.count)return
@@ -358,7 +366,13 @@ function change(name,blend=false){
   veil.visible=false;renderer.setRenderTarget(still);renderer.render(stage,cam);renderer.setRenderTarget(null)
   fade.old.value=still.texture;cutAt=now
  }else cutAt=-10
- mode=name;aloft=name==='balcony'||name==='sky'
+ mode=name;aloft=name==='balcony'||name==='sky';village=name==='village'
+ if(village&&!views.village){
+  const save=seed
+  views.village=makeVillage()
+  seed=save
+ }
+ if(friendBatch){friendBatch.flush();glowBatch.flush();paneBatch.flush();villageBody.flush()}
  if(aloft&&!views[name]){
   const save=seed
   views[name]=makeBalcony(name==='balcony')
@@ -375,12 +389,12 @@ function change(name,blend=false){
  shell.visible=rim.visible=mirror.visible=false
  if(flowers){flowers.flush();foam.flush()}
  near=mode==='pier'
- U.lake.value=aloft?3:boating?(mode==='boat'?2:1):0
+ U.lake.value=aloft?3:village?4:boating?(mode==='boat'?2:1):0
  const v=views[name]
- deck.geometry.setIndex(aloft?terraceIndex:boating?(name==='boat'?boatIndex:lakeIndex):near?nearIndex:farIndex)
+ deck.geometry.setIndex(aloft?terraceIndex:village?v.index:boating?(name==='boat'?boatIndex:lakeIndex):near?nearIndex:farIndex)
  stage.environment=v.env.map.texture;U.probe.value=v.env.irradiance.texture
- renderer.toneMappingExposure=aloft?(name==='balcony'?1.09:1.18):boating?(name==='boat'?.99:1.12):near?.93:1.04
- castleX=W*(near?.338:.656);shore=v.h;U.shore.value=v.h;U.back.value=v.back.texture;U.glass.value=v.glass.texture;U.front.value=v.front
+ renderer.toneMappingExposure=village?1.04:aloft?(name==='balcony'?1.09:1.18):boating?(name==='boat'?.99:1.12):near?.93:1.04
+ castleX=village?v.L.castle:W*(near?.338:.656);shore=v.h;U.shore.value=v.h;U.back.value=v.back.texture;U.glass.value=v.glass.texture;U.front.value=v.front
 }
 function resize(){
  const w=innerWidth,h=innerHeight

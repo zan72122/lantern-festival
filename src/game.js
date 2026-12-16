@@ -10,11 +10,11 @@ const wishes=Array.from({length:768},()=>({x:0,y:0,i:0,t:-50,a:0,u:0,v:0,r:0,j:0
 const stars=Array.from({length:1200},()=>({hue:0,u:rand(),v:rand(),r:rr(2,12),i:pick([11,12,11]),a:rand()*tau}))
 const trail=Array.from({length:420},()=>({x:0,y:0,vx:0,vy:0,t:-9,r:0}))
 let wi=0,ti=0
-function wish(x,y,i,start,size,group=false){
+function wish(x,y,i,start,size,group=false,span=0){
  const s=wishes[wi];wi=(wi+1)%wishes.length
  s.group=group;s.x=x;s.y=y;s.t=start;s.i=i;s.a=rand()*tau;s.u=rand();s.v=rand();s.r=size
  // A hand-lit lantern starts several seconds before the festival launch.
- s.j=rr(group?9:13,15)
+ s.j=span||rr(group?9:13,15)
  lit++
 }
 const festivalColors=[0,0,0,1,4,4,5,2,7,3]
@@ -36,6 +36,7 @@ function chime(x,y){
  }
 }
 function paint(x,y,down){
+ if(village){villageTap(x,y,down);return}
  if(aloft){if(!tapTarget)gather(x,y,down);return}
  const d=Math.hypot((x-fingerX)*W,(y-fingerY)*1000)
  if(!down&&d<13)return
@@ -58,6 +59,12 @@ function track(e,down){paint(clamp(e.clientX/innerWidth),clamp(e.clientY/innerHe
 const canvas=renderer.domElement
 let tapTarget='',downX=0,downY=0
 function destination(x,y){
+ if(village){
+  const L=views.village.L
+  if(abs(x-L.boat.x)<95&&abs(y-L.boat.y)<70)return 'lake'
+  if(abs(x-L.castle)<70&&y<L.shore+10&&y>L.shore-200)return 'wide'
+  return ''
+ }
  if(aloft){
   if(x<W*.165&&y<560)return mode==='balcony'?'pier':'wide'
   if((x<W*.395&&y>401)||(abs(x-W*.891)<65&&y<150))return mode==='balcony'?'sky':'balcony'
@@ -68,6 +75,7 @@ function destination(x,y){
   if(Math.abs(x-W+134)<104&&Math.abs(y-(near?568:756))<75)return 'lake'
  }else if(mode==='lake'){
   if(abs(x-boatX)<160&&abs(y-boatY)<116)return 'boat'
+  if(abs(x-W*.82)<110&&y<shore+40&&y>shore-150)return 'village'
   if(abs(x-W*.234)<163&&y<shore)return 'wide'
  }else{
   if(abs(x-W*.69)<124&&y<shore)return 'pier'
@@ -272,11 +280,12 @@ function frame(stamp){
  if(!origin)origin=last=stamp
  const previous=now
  now=(stamp-origin)/1000
- if((boating||aloft)&&launch<0&&first>=14)first+=now-previous
+ if((boating||aloft||village)&&launch<0&&first>=14)first+=now-previous
  if(now>=first){first=Infinity;burst()}
- if(!aloft&&!boating&&!locked&&journey===1&&now-launch>4){change('wide',true);journey=2}
- if(!aloft&&!boating&&!locked&&journey===2&&now-launch>20){change('pier',true);journey=0}
- if(aloft){
+ if(!aloft&&!boating&&!village&&!locked&&journey===1&&now-launch>4){change('wide',true);journey=2}
+ if(!aloft&&!boating&&!village&&!locked&&journey===2&&now-launch>20){change('pier',true);journey=0}
+ if(village)villageDance(now-previous)
+ else if(aloft){
   flying=0
   for(let j=0;j<wishes.length;j++){
    const s=wishes[j]
@@ -304,8 +313,8 @@ resize()
 let timer
 addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(resize,160)})
 window.__lantern={
- state(){return {fps,errorCount:errors,lit,flying,skyKept,scene:mode,gardenCount,river,wing,opened,petalCount,seenStars}},
- goScene(name){if(name==='wide'||name==='pier'||name==='lake'||name==='boat'||name==='balcony'||name==='sky'){locked=true;change(name)}},
+ state(){return {fps,errorCount:errors,lit,flying,skyKept,scene:mode,gardenCount,river,wing,opened,petalCount,seenStars,friends,treeLights,celebrations}},
+ goScene(name){if(['wide','pier','lake','boat','balcony','sky','village'].includes(name)){locked=true;change(name)}},
  stroke(points){
   let down=true
   for(const p of points){
